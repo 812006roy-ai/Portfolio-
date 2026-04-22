@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="blue">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Saurabh Portfolio — Video Editor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@200;300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+
+    /* ══════════════════════════════════════════
+       THEME VARIABLES
+    ══════════════════════════════════════════ */
+
+    [data-theme="black"] {
+      --bg:        #0A0A0A;
+      --bg2:       #111111;
+      --bg3:       #1A1A1A;
+      --ink:       #F0EDE8;
+      --ink2:      #888880;
+      --ink3:      #555550;
+      --accent:    #E8C97A;
+      --accent2:   #F5D98B;
+      --accent-glow: rgba(232,201,122,0.18);
+      --border:    rgba(255,255,255,0.07);
+      --border2:   rgba(255,255,255,0.12);
+      --white:     #FFFFFF;
+      --card-bg:   #131313;
+      --nav-bg:    rgba(10,10,10,0.85);
+      --cursor-color: #E8C97A;
+      --theme-toggle-bg: #1a1a1a;
+      --glow1: rgba(232,201,122,0.06);
+      --glow2: rgba(232,201,122,0.03);
+      --skill-bg: #1a1a1a;
+    }
+
+    [data-theme="blue"] {
+      --bg:        #020814;
+      --bg2:       #040D1E;
+      --bg3:       #071228;
+      --ink:       #E8F4FF;
+      --ink2:      #7BA7CC;
+      --ink3:      #3D6080;
+      --accent:    #4DA8FF;
+      --accent2:   #7EC4FF;
+      --accent-glow: rgba(77,168,255,0.2);
+      --border:    rgba(77,168,255,0.1);
+      --border2:   rgba(77,168,255,0.2);
+      --white:     #FFFFFF;
+      --card-bg:   #060E1A;
+      --nav-bg:    rgba(2,8,20,0.88);
+      --cursor-color: #4DA8FF;
+      --theme-toggle-bg: #040D1E;
+      --glow1: rgba(77,168,255,0.07);
+      --glow2: rgba(77,168,255,0.03);
+      --skill-bg: #040D1E;
+    }
+
+    /* ══════════════════════════════════════════
+       CUSTOM CURSOR
+    ══════════════════════════════════════════ */
+
+    * { cursor: none !important; }
+
+    #cursor-dot {
+      position: fixed;
+      top: 0; left: 0;
+      width: 8px; height: 8px;
+      background: var(--cursor-color);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%,-50%);
+      transition: width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
+      mix-blend-mode: difference;
+      will-change: left, top;
+    }
+
+    #cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--cursor-color);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99998;
+      transform: translate(-50%,-50%);
+      transition: width 0.35s cubic-bezier(.34,1.56,.64,1), height 0.35s cubic-bezier(.34,1.56,.64,1), border-color 0.3s, opacity 0.3s;
+      opacity: 0.65;
+      will-change: left, top;
+    }
+
+    /* ══════════════════════════════════════════
+       BASE
+    ══════════════════════════════════════════ */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+      transition: background 0.5s ease, color 0.5s ease;
+    }
+
+    /* Noise texture overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ══════════════════════════════════════════
+       THEME TOGGLE
+    ══════════════════════════════════════════ */
+
+    .theme-toggle {
+      position: fixed;
+      top: 1.1rem;
+      right: 4rem;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 100px;
+      padding: 4px;
+      transition: background 0.4s;
+    }
+
+    .theme-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.38rem 0.85rem;
+      border-radius: 100px;
+      border: none;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink2);
+      background: transparent;
+      transition: all 0.3s ease;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: #000;
+    }
+
+    [data-theme="black"] .theme-btn.active { color: #000; }
+    [data-theme="blue"] .theme-btn.active { color: #000; }
+
+    .theme-btn .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* ══════════════════════════════════════════
+       NAV
+    ══════════════════════════════════════════ */
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 4rem;
+      background: var(--nav-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.5s, border-color 0.5s;
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink2);
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* ══════════════════════════════════════════
+       AMBIENT ORBS
+    ══════════════════════════════════════════ */
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(80px);
+      animation: orbFloat 12s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 600px; height: 600px;
+      background: var(--glow1);
+      top: -200px; right: -150px;
+      animation-delay: 0s;
+    }
+    .orb-2 {
+      width: 400px; height: 400px;
+      background: var(--glow2);
+      bottom: 0; left: -100px;
+      animation-delay: -4s;
+    }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-40px) scale(1.05); }
+    }
+
+    /* ══════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════ */
+
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 8rem 4rem 4rem;
+      gap: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--border2);
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      margin-bottom: 1.8rem;
+      animation: fadeUp 0.8s ease both;
+      background: var(--accent-glow);
+      transition: background 0.5s, border-color 0.5s, color 0.5s;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: blink 2s ease infinite;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 7.5vw, 7rem);
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      margin-bottom: 1.8rem;
+      animation: fadeUp 0.8s 0.1s ease both;
+      transition: color 0.5s;
+    }
+
+    .hero-title em {
+      font-style: normal;
+      color: var(--accent);
+      display: block;
+      transition: color 0.5s;
+    }
+
+    .hero-bio {
+      font-size: 0.98rem;
+      line-height: 1.8;
+      color: var(--ink2);
+      max-width: 460px;
+      font-weight: 300;
+      animation: fadeUp 0.8s 0.2s ease both;
+      transition: color 0.5s;
+    }
+
+    .hero-cta {
+      display: flex; gap: 1rem; margin-top: 2.5rem;
+      animation: fadeUp 0.8s 0.3s ease both;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--accent);
+      color: #000;
+      padding: 0.9rem 2.2rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.15);
+      transform: translateX(-100%);
+      transition: transform 0.4s ease;
+    }
+    .btn-primary:hover::before { transform: translateX(0); }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 32px var(--accent-glow); }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      border: 1px solid var(--border2);
+      color: var(--ink);
+      padding: 0.9rem 2.2rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      transition: all 0.3s ease;
+      background: var(--bg3);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-3px); }
+
+    /* Hero Right */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      animation: fadeUp 0.8s 0.4s ease both;
+    }
+
+    .hero-stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .hero-stat {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s, background 0.5s;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-stat::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .hero-stat:hover { border-color: var(--border2); transform: translateY(-3px); box-shadow: 0 8px 30px var(--accent-glow); }
+    .hero-stat:hover::before { transform: scaleX(1); }
+
+    .hero-stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      transition: color 0.5s;
+    }
+    .hero-stat-num span { color: var(--accent); transition: color 0.5s; }
+    .hero-stat-label {
+      font-size: 0.68rem;
+      color: var(--ink3);
+      margin-top: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 500;
+      transition: color 0.5s;
+    }
+
+    .hero-channels {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: background 0.5s, border-color 0.5s;
+    }
+    .hero-channels-label {
+      font-size: 0.68rem;
+      color: var(--ink3);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      transition: color 0.5s;
+    }
+    .channel-links { display: flex; flex-direction: column; gap: 0.6rem; }
+    .channel-link {
+      display: flex; align-items: center; gap: 0.75rem;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 400;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      transition: border-color 0.25s, color 0.25s, background 0.25s, transform 0.25s;
+    }
+    .channel-link:hover { border-color: var(--accent); color: var(--accent); transform: translateX(4px); }
+    .channel-icon {
+      width: 28px; height: 28px;
+      background: #FF0000;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .channel-icon svg { width: 14px; fill: white; }
+
+    /* ══════════════════════════════════════════
+       SECTION COMMON
+    ══════════════════════════════════════════ */
+
+    section { padding: 6rem 4rem; }
+
+    .section-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+      transition: color 0.5s;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      margin-bottom: 1rem;
+      line-height: 1;
+      transition: color 0.5s;
+    }
+    .section-sub {
+      font-size: 0.92rem;
+      color: var(--ink2);
+      max-width: 560px;
+      line-height: 1.75;
+      font-weight: 300;
+      transition: color 0.5s;
+    }
+    .divider {
+      width: 36px; height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+      margin-top: 1.5rem;
+      transition: background 0.5s;
+    }
+
+    /* ══════════════════════════════════════════
+       ABOUT
+    ══════════════════════════════════════════ */
+
+    #about {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.5s, border-color 0.5s;
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 5rem;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .about-text p {
+      font-size: 0.96rem;
+      line-height: 1.85;
+      color: var(--ink2);
+      margin-top: 1.5rem;
+      font-weight: 300;
+      transition: color 0.5s;
+    }
+    .about-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      position: relative;
+      transition: background 0.5s, border-color 0.3s, box-shadow 0.3s;
+    }
+    .about-card:hover { border-color: var(--border2); box-shadow: 0 0 40px var(--accent-glow); }
+    .about-card::before {
+      content: '"';
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 8rem;
+      color: var(--accent);
+      opacity: 0.08;
+      position: absolute;
+      top: -1rem; left: 1.5rem;
+      line-height: 1;
+      transition: color 0.5s;
+    }
+    .about-quote {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 300;
+      line-height: 1.6;
+      color: var(--ink);
+      font-style: italic;
+      transition: color 0.5s;
+    }
+    .about-quote em {
+      font-style: normal;
+      color: var(--accent);
+      font-weight: 500;
+      transition: color 0.5s;
+    }
+    .about-card-sub {
+      margin-top: 1.2rem;
+      font-size: 0.78rem;
+      color: var(--ink3);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.5s;
+    }
+    .specialties {
+      display: flex; flex-wrap: wrap; gap: 0.6rem;
+      margin-top: 1.8rem;
+    }
+    .spec-tag {
+      font-size: 0.72rem;
+      font-weight: 500;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--ink2);
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      letter-spacing: 0.04em;
+      transition: all 0.25s ease;
+    }
+    .spec-tag:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+
+    /* ══════════════════════════════════════════
+       SKILLS
+    ══════════════════════════════════════════ */
+
+    #skills {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 6rem 4rem;
+    }
+    .skills-header { margin-bottom: 3.5rem; }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .skill-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      transition: all 0.35s cubic-bezier(.34,1.56,.64,1);
+      position: relative;
+      overflow: hidden;
+    }
+    .skill-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 20%, var(--accent-glow), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .skill-card:hover { transform: translateY(-6px); border-color: var(--border2); box-shadow: 0 16px 48px var(--accent-glow); }
+    .skill-card:hover::before { opacity: 1; }
+    .skill-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .skill-card:hover::after { transform: scaleX(1); }
+    .skill-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.2rem;
+    }
+    .skill-icon.ae { background: #00005B; }
+    .skill-icon.pr { background: #00005B; }
+    .skill-icon.dr { background: #171A1C; }
+    .skill-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.5rem;
+      transition: color 0.5s;
+    }
+    .skill-desc {
+      font-size: 0.8rem;
+      color: var(--ink2);
+      line-height: 1.65;
+      font-weight: 300;
+      transition: color 0.5s;
+    }
+    .skill-level {
+      margin-top: 1.5rem;
+      height: 3px;
+      background: var(--bg3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .skill-level-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      transition: width 1.4s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ══════════════════════════════════════════
+       WORK SAMPLES
+    ══════════════════════════════════════════ */
+
+    #work {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      padding: 6rem 4rem;
+      transition: background 0.5s, border-color 0.5s;
+    }
+    #work .section-label { color: var(--accent); }
+    #work .section-title { color: var(--ink); }
+    #work .section-sub { color: var(--ink2); }
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+      max-width: 1200px;
+    }
+    .work-grid .video-card:first-child { grid-column: 1 / -1; }
+    .video-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      transition: transform 0.4s cubic-bezier(.34,1.56,.64,1), box-shadow 0.4s, border-color 0.3s;
+    }
+    .video-card:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 24px 64px rgba(0,0,0,0.5); border-color: var(--border2); }
+    .video-thumb {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+      background: var(--bg3);
+    }
+    .video-card:first-child .video-thumb { aspect-ratio: 21/9; }
+    .video-card:hover .video-thumb { transform: scale(1.04); }
+    .video-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.1) 50%, transparent 100%);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0.7;
+      transition: opacity 0.35s;
+    }
+    .video-card:hover .video-overlay { opacity: 1; }
+    .play-btn {
+      width: 64px; height: 64px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), box-shadow 0.3s;
+    }
+    .video-card:hover .play-btn { transform: scale(1.15); box-shadow: 0 0 30px var(--accent-glow); }
+    .play-btn svg { width: 22px; fill: #000; margin-left: 3px; }
+    .video-info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 1.5rem;
+    }
+    .video-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+      transition: color 0.5s;
+    }
+    .video-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+    }
+
+    /* ══════════════════════════════════════════
+       VIDEO MODAL
+    ══════════════════════════════════════════ */
+
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(0,0,0,0.95);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-inner {
+      position: relative;
+      width: 100%;
+      max-width: 1000px;
+      animation: modalIn 0.4s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes modalIn {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-video {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+      background: #000;
+      max-height: 80vh;
+    }
+    #modalContent {
+      width: 100%;
+    }
+    #modalContent iframe {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: none;
+      border-radius: 12px;
+      display: block;
+      background: #000;
+    }
+    .modal-close {
+      position: absolute;
+      top: -52px; right: 0;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 2rem;
+      cursor: none;
+      line-height: 1;
+      opacity: 0.6;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .modal-close:hover { opacity: 1; transform: rotate(90deg); }
+    .modal-title {
+      margin-top: 1rem;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.6);
+    }
+
+    /* ══════════════════════════════════════════
+       CONTACT
+    ══════════════════════════════════════════ */
+
+    #contact {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      transition: background 0.5s, border-color 0.5s;
+    }
+    .contact-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .contact-links { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 0.85rem; }
+    .contact-link {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem 1.2rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 400;
+      transition: all 0.3s ease;
+    }
+    .contact-link:hover { border-color: var(--accent); color: var(--accent); transform: translateX(6px); box-shadow: 0 4px 20px var(--accent-glow); }
+    .contact-link-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.5s;
+    }
+    .contact-link-icon svg { width: 16px; fill: var(--bg); transition: fill 0.5s; }
+    .contact-right { padding-top: 0.5rem; }
+    .contact-right p {
+      font-size: 0.92rem;
+      color: var(--ink2);
+      line-height: 1.85;
+      font-weight: 300;
+      transition: color 0.5s;
+    }
+    .available-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #4ADE80;
+      background: rgba(74,222,128,0.08);
+      border: 1px solid rgba(74,222,128,0.25);
+      border-radius: 100px;
+      padding: 0.4rem 1rem;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .available-dot {
+      width: 6px; height: 6px;
+      background: #4ADE80;
+      border-radius: 50%;
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(74,222,128,0.4); }
+      50% { opacity: 0.6; box-shadow: 0 0 0 5px rgba(74,222,128,0); }
+    }
+
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
+
+    footer {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      color: var(--ink3);
+      text-align: center;
+      padding: 2.5rem 4rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background 0.5s, border-color 0.5s, color 0.5s;
+    }
+    footer strong {
+      color: var(--accent);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      transition: color 0.5s;
+    }
+
+    /* ══════════════════════════════════════════
+       SCROLL REVEAL
+    ══════════════════════════════════════════ */
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ══════════════════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════════════════ */
+
+    @keyframes fadeUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Horizontal marquee line separator */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+      background: var(--bg2);
+      transition: background 0.5s, border-color 0.5s;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 3rem;
+      animation: marquee 18s linear infinite;
+      white-space: nowrap;
+      width: max-content;
+    }
+    .marquee-track span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: var(--ink3);
+      text-transform: uppercase;
+      transition: color 0.5s;
+    }
+    .marquee-track span.accent { color: var(--accent); transition: color 0.5s; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .theme-toggle { right: 1.5rem; top: 1rem; }
+      .hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; gap: 2.5rem; }
+      .hero-right { display: none; }
+      section { padding: 4rem 1.5rem; }
+      #skills { padding: 4rem 1.5rem; }
+      #work { padding: 4rem 1.5rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .skills-grid { grid-template-columns: 1fr; gap: 1rem; }
+      .work-grid { grid-template-columns: 1fr; }
+      .work-grid .video-card:first-child { grid-column: auto; }
+      .contact-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- THEME TOGGLE -->
+<div class="theme-toggle">
+  <button class="theme-btn" id="btn-black" onclick="setTheme('black')">
+    <span class="dot"></span> Black
+  </button>
+  <button class="theme-btn active" id="btn-blue" onclick="setTheme('blue')">
+    <span class="dot"></span> Blue
+  </button>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#"><span>S</span>aurabh</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="hero-left">
+    <div class="hero-tag">Video Editor · Content Creator</div>
+    <h1 class="hero-title">
+      Crafting<br>Visuals That<br><em>Move People.</em>
+    </h1>
+    <p class="hero-bio">Hi, I'm Saurabh — a video editor with 1+ year of experience creating engaging content for YouTube & Reels. Clean edits, strong storytelling, and visuals that stand out.</p>
+    <div class="hero-cta">
+      <a href="#work" class="btn-primary">
+        <svg width="15" viewBox="0 0 24 24" fill="none"><polygon points="5 3 19 12 5 21 5 3" fill="#000"/></svg>
+        View My Work
+      </a>
+      <a href="#contact" class="btn-outline">Get In Touch</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-stat-row">
+      <div class="hero-stat">
+        <div class="hero-stat-num">1<span>+</span></div>
+        <div class="hero-stat-label">Years Experience</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">3<span>+</span></div>
+        <div class="hero-stat-label">Tools I Use</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">2</div>
+        <div class="hero-stat-label">Content Niches</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num"><span style="font-size:1.8rem">∞</span></div>
+        <div class="hero-stat-label">Creative Ideas</div>
+      </div>
+    </div>
+    <div class="hero-channels">
+      <div class="hero-channels-label">Channels I've Worked With</div>
+      <div class="channel-links">
+        <a href="https://www.youtube.com/@SauS_ads" target="_blank" class="channel-link">
+          <div class="channel-icon">
+            <svg viewBox="0 0 24 24"><path d="M23.5 6.2s-.2-1.6-.9-2.3c-.9-.9-1.9-.9-2.3-.9C17.1 3 12 3 12 3s-5.1 0-8.3.2c-.5.1-1.5.1-2.3.9C.7 4.8.5 6.2.5 6.2S.3 8 .3 9.8v1.7C.3 13.3.5 15 .5 15s.2 1.6.9 2.3c.9.9 2 .9 2.5.9C5.5 18.4 12 18.4 12 18.4s5.1 0 8.3-.2c.5-.1 1.5-.1 2.3-.9.7-.7.9-2.3.9-2.3s.2-1.8.2-3.5V9.8c0-1.8-.2-3.6-.2-3.6zm-13.8 7.1V7.4l6.3 2.9-6.3 3z"/></svg>
+          </div>
+          @SauS_ads (Current)
+        </a>
+        <a href="https://www.youtube.com/@PhiloSophic1" target="_blank" class="channel-link">
+          <div class="channel-icon">
+            <svg viewBox="0 0 24 24"><path d="M23.5 6.2s-.2-1.6-.9-2.3c-.9-.9-1.9-.9-2.3-.9C17.1 3 12 3 12 3s-5.1 0-8.3.2c-.5.1-1.5.1-2.3.9C.7 4.8.5 6.2.5 6.2S.3 8 .3 9.8v1.7C.3 13.3.5 15 .5 15s.2 1.6.9 2.3c.9.9 2 .9 2.5.9C5.5 18.4 12 18.4 12 18.4s5.1 0 8.3-.2c.5-.1 1.5-.1 2.3-.9.7-.7.9-2.3.9-2.3s.2-1.8.2-3.5V9.8c0-1.8-.2-3.6-.2-3.6zm-13.8 7.1V7.4l6.3 2.9-6.3 3z"/></svg>
+          </div>
+          @PhiloSophic1 (Previous)
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE SEPARATOR -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>Video Editing</span><span class="accent">✦</span>
+    <span>Color Grading</span><span class="accent">✦</span>
+    <span>Motion Graphics</span><span class="accent">✦</span>
+    <span>Storytelling</span><span class="accent">✦</span>
+    <span>YouTube Content</span><span class="accent">✦</span>
+    <span>Reels & Shorts</span><span class="accent">✦</span>
+    <span>After Effects</span><span class="accent">✦</span>
+    <span>Premiere Pro</span><span class="accent">✦</span>
+    <span>DaVinci Resolve</span><span class="accent">✦</span>
+    <!-- duplicate for seamless loop -->
+    <span>Video Editing</span><span class="accent">✦</span>
+    <span>Color Grading</span><span class="accent">✦</span>
+    <span>Motion Graphics</span><span class="accent">✦</span>
+    <span>Storytelling</span><span class="accent">✦</span>
+    <span>YouTube Content</span><span class="accent">✦</span>
+    <span>Reels & Shorts</span><span class="accent">✦</span>
+    <span>After Effects</span><span class="accent">✦</span>
+    <span>Premiere Pro</span><span class="accent">✦</span>
+    <span>DaVinci Resolve</span><span class="accent">✦</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <div class="section-label">About Me</div>
+      <h2 class="section-title">The Editor Behind the Frame</h2>
+      <p>Hi, I'm Saurabh — a video editor with 1+ year of experience in crafting engaging and high-quality content. I focus on clean edits, strong visuals, and storytelling that grabs attention.</p>
+      <p>I'm constantly improving my skills to create content that stands out in the digital space. Every project is an opportunity to tell a story that resonates with the audience.</p>
+      <div class="specialties">
+        <span class="spec-tag">YouTube Videos</span>
+        <span class="spec-tag">Reels & Shorts</span>
+        <span class="spec-tag">Color Grading</span>
+        <span class="spec-tag">Storytelling</span>
+      </div>
+      <div class="divider"></div>
+    </div>
+    <div class="about-visual reveal reveal-delay-2">
+      <div class="about-card">
+        <div class="about-quote">
+          "Great editing is <em>invisible</em> — the viewer feels the story, not the cut."
+        </div>
+        <div class="about-card-sub">— My editing philosophy</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="skills-header reveal">
+    <div class="section-label">Skills & Tools</div>
+    <h2 class="section-title">My Creative Toolkit</h2>
+    <p class="section-sub">Professional tools I use to bring stories to life — from raw footage to polished, publish-ready content.</p>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-card reveal reveal-delay-1">
+      <div class="skill-icon ae">
+        <svg width="26" viewBox="0 0 36 36" fill="none"><text y="26" font-size="20" font-weight="bold" fill="#9999FF" font-family="Arial">Ae</text></svg>
+      </div>
+      <div class="skill-name">Adobe After Effects</div>
+      <div class="skill-desc">Basic motion effects and simple animations to enhance video content quality.</div>
+      <div class="skill-level"><div class="skill-level-fill" style="width:40%"></div></div>
+    </div>
+    <div class="skill-card reveal reveal-delay-2">
+      <div class="skill-icon pr">
+        <svg width="26" viewBox="0 0 36 36" fill="none"><text y="26" font-size="18" font-weight="bold" fill="#9999FF" font-family="Arial">Pr</text></svg>
+      </div>
+      <div class="skill-name">Adobe Premiere Pro</div>
+      <div class="skill-desc">Primary editing tool — seamless cuts, multi-cam editing, and polished YouTube & Reel content.</div>
+      <div class="skill-level"><div class="skill-level-fill" style="width:80%"></div></div>
+    </div>
+    <div class="skill-card reveal reveal-delay-3">
+      <div class="skill-icon dr">
+        <svg width="26" viewBox="0 0 36 36" fill="none"><text y="26" font-size="18" font-weight="bold" fill="#E8C275" font-family="Arial">DR</text></svg>
+      </div>
+      <div class="skill-name">DaVinci Resolve</div>
+      <div class="skill-desc">Used specifically for color grading & color correction to achieve cinematic-quality final output.</div>
+      <div class="skill-level"><div class="skill-level-fill" style="width:30%"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK SAMPLES -->
+<section id="work">
+  <div class="section-label reveal">Work Samples</div>
+  <h2 class="section-title reveal">My Showreel</h2>
+  <p class="section-sub reveal">Click on any video to watch it right here — no redirects, no new tabs.</p>
+
+  <div class="work-grid">
+
+    <!-- Video 1 — Showreel (wide featured) -->
+    <div class="video-card reveal" onclick="openModal('1ypU25TJ6i_7zbaALX-SUbOUoA3b-mUaF','Showreel — Featured Edit')">
+      <div class="vid-thumb-poster" style="background:linear-gradient(135deg,#071228 0%,#0d1f3c 100%);width:100%;aspect-ratio:21/9;display:flex;align-items:center;justify-content:center;">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" stroke="rgba(77,168,255,0.3)" stroke-width="1"/><polygon points="10 8 17 12 10 16 10 8" fill="#4DA8FF" opacity="0.8"/></svg>
+      </div>
+      <div class="video-overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+      <div class="video-info">
+        <div class="video-label">Featured Work</div>
+        <div class="video-title">Showreel — Best Edits</div>
+      </div>
+    </div>
+
+    <!-- Video 2 -->
+    <div class="video-card reveal reveal-delay-1" onclick="openModal('1y33fGljOkvd7CPTnJHEn8BYkvjUOguQ9','Short Edit #1')">
+      <div class="vid-thumb-poster" style="background:linear-gradient(135deg,#071228 0%,#0d1f3c 100%);width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" stroke="rgba(77,168,255,0.3)" stroke-width="1"/><polygon points="10 8 17 12 10 16 10 8" fill="#4DA8FF" opacity="0.8"/></svg>
+      </div>
+      <div class="video-overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+      <div class="video-info">
+        <div class="video-label">Short Video</div>
+        <div class="video-title">Short Edit #1</div>
+      </div>
+    </div>
+
+    <!-- Video 3 -->
+    <div class="video-card reveal reveal-delay-2" onclick="openModal('1sf6bQNIum2tfzvIxeLkU4rQEDe6vhmI-','Short Edit #2')">
+      <div class="vid-thumb-poster" style="background:linear-gradient(135deg,#071228 0%,#0d1f3c 100%);width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" stroke="rgba(77,168,255,0.3)" stroke-width="1"/><polygon points="10 8 17 12 10 16 10 8" fill="#4DA8FF" opacity="0.8"/></svg>
+      </div>
+      <div class="video-overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+      <div class="video-info">
+        <div class="video-label">Short Video</div>
+        <div class="video-title">Short Edit #2</div>
+      </div>
+    </div>
+
+    <!-- Video 4 -->
+    <div class="video-card reveal reveal-delay-3" onclick="openModal('1oQexJiugC6YabpzwyyIW2AiHUTFHMj2N','Short Edit #3')">
+      <div class="vid-thumb-poster" style="background:linear-gradient(135deg,#071228 0%,#0d1f3c 100%);width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" stroke="rgba(77,168,255,0.3)" stroke-width="1"/><polygon points="10 8 17 12 10 16 10 8" fill="#4DA8FF" opacity="0.8"/></svg>
+      </div>
+      <div class="video-overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      </div>
+      <div class="video-info">
+        <div class="video-label">Short Video</div>
+        <div class="video-title">Short Edit #3</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="reveal">
+      <div class="section-label">Contact</div>
+      <h2 class="section-title">Let's Work Together</h2>
+      <p class="section-sub">Have a project in mind? Reach out and let's create something great.</p>
+      <div class="contact-links">
+        <a href="mailto:812006roy@gmail.com" class="contact-link">
+          <div class="contact-link-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6" stroke="white" stroke-width="1.5" fill="none"/></svg>
+          </div>
+          812006roy@gmail.com
+        </a>
+        <a href="https://www.instagram.com/_edithere/" target="_blank" class="contact-link">
+          <div class="contact-link-icon" style="background: linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)">
+            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="white" stroke-width="2"/></svg>
+          </div>
+          @_edithere
+        </a>
+        <a href="https://www.linkedin.com/in/saurabh-kumar-a00604391/" target="_blank" class="contact-link">
+          <div class="contact-link-icon" style="background:#0077B5">
+            <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </div>
+          Saurabh Kumar
+        </a>
+      </div>
+    </div>
+    <div class="contact-right reveal reveal-delay-2">
+      <div class="available-badge">
+        <div class="available-dot"></div>
+        Available for Projects
+      </div>
+      <p>Looking for a dedicated video editor for your YouTube channel, social media reels, or short-form content? Let's connect — I'd love to bring your vision to life with clean, impactful edits.</p>
+      <br>
+      <p>Whether it's a one-time project or an ongoing collaboration, I'm here to make your content shine.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <strong>Saurabh</strong> · Video Editor &nbsp;|&nbsp; Crafted with passion · 2024
+</footer>
+
+<!-- VIDEO MODAL -->
+<div class="modal-overlay" id="videoModal" onclick="handleModalClick(event)">
+  <div class="modal-inner">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+    <div class="modal-title" id="modalTitle"></div>
+  </div>
+</div>
+
+<script>
+
+  /* ── SMOOTH MAGNETIC CURSOR ── */
+  const dot = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+  let mx = window.innerWidth/2, my = window.innerHeight/2;
+  let rx = mx, ry = my;
+  let dotX = mx, dotY = my;
+
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+  function animateCursor() {
+    dotX += (mx - dotX) * 0.55;
+    dotY += (my - dotY) * 0.55;
+    dot.style.left = dotX + 'px';
+    dot.style.top  = dotY + 'px';
+    rx += (mx - rx) * 0.10;
+    ry += (my - ry) * 0.10;
+    ring.style.left = rx + 'px';
+    ring.style.top  = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  document.querySelectorAll('a, button, .video-card, .skill-card, .hero-stat').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      ring.style.width = '60px'; ring.style.height = '60px'; ring.style.opacity = '0.35';
+      dot.style.width = '4px'; dot.style.height = '4px';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.width = '36px'; ring.style.height = '36px'; ring.style.opacity = '0.65';
+      dot.style.width = '8px'; dot.style.height = '8px';
+    });
+  });
+
+  /* ── THEME TOGGLE ── */
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('btn-black').classList.toggle('active', theme === 'black');
+    document.getElementById('btn-blue').classList.toggle('active', theme === 'blue');
+    localStorage.setItem('portfolio-theme', theme);
+  }
+  const savedTheme = localStorage.getItem('portfolio-theme') || 'blue';
+  setTheme(savedTheme);
+
+  /* ── VIDEO MODAL — Google Drive iframe ── */
+  function openModal(driveId, title) {
+    const modal = document.getElementById('videoModal');
+    const content = document.getElementById('modalContent');
+    document.getElementById('modalTitle').textContent = title;
+    content.innerHTML = `<iframe
+      src="https://drive.google.com/file/d/${driveId}/preview"
+      style="width:100%;aspect-ratio:16/9;border:none;border-radius:12px;display:block;background:#000;"
+      allow="autoplay"
+      allowfullscreen></iframe>`;
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    const modal = document.getElementById('videoModal');
+    document.getElementById('modalContent').innerHTML = '';
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  function handleModalClick(e) {
+    if (e.target === document.getElementById('videoModal')) closeModal();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  /* ── SCROLL REVEAL ── */
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  /* ── SKILL BARS ── */
+  const skillObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.skill-level-fill').forEach(bar => {
+          bar.style.width = bar.getAttribute('data-width') || bar.style.width;
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.skills-grid').forEach(el => {
+    el.querySelectorAll('.skill-level-fill').forEach(bar => {
+      bar.setAttribute('data-width', bar.style.width);
+      bar.style.width = '0';
+    });
+    skillObserver.observe(el);
+  });
+
+</script>
+</body>
+</html>
